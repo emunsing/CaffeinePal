@@ -21,6 +21,11 @@ class PurchaseOperations {
     private(set) var purchasedSubs: [Product] = []
     private(set) var hasCaffeinePalPro: Bool = false
     
+    // Debug Info
+    private(set) var appTransaction: AppTransaction? = nil
+    private(set) var showDebugInfo: Bool = false
+    private(set) var debugMessage: String = ""
+    
     // Listen for transactions
     var transactionListener: Task<Void, Error>? = nil
     
@@ -129,10 +134,15 @@ class PurchaseOperations {
     private func purchaseProduct(_ product: Product) async throws -> Bool {
         do {
             let result = try await product.purchase()
+            print("Purchased product: \(product)")
+            print("Result:")
+            print(result)
+//            print("originalTransactionID: \(result.originalTransactionID ?? "None")")
             
             switch result {
             case .success(let result):
                 let verificationResult = try self.verifyPurchase(result)
+//                print("verificationResult.originalId: \(verificationResult.originalId)")
                 try await updateUserPurchases()
                 await verificationResult.finish()
                 
@@ -159,11 +169,89 @@ class PurchaseOperations {
             return safe
         }
     }
+
+    private func getUbiquityIdentityToken() async -> String? {
+        print("Attempting to get ubiquityIdentityToken")
+        guard let token = FileManager.default.ubiquityIdentityToken else {
+            print("Not able to get ubiquityIdentityToken")
+            return nil
+        }
+        
+        do {
+            print("Ubiquity Identity Token:")
+            let data = try NSKeyedArchiver.archivedData(withRootObject: token, requiringSecureCoding: true)
+            print(token)
+            return data.base64EncodedString()
+        } catch {
+            print("Warning: Could not encode ubiquityIdentityToken: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
+    @available(iOS 16.0, *)
+    func initialReceiptFetch() async -> AppTransaction? {
+        do {
+            let verificationResult = try await AppTransaction.shared
+            print("AppTransaction verificationResult:")
+            // print(verificationResult)
+            let signedData = verificationResult.signedData
+            switch verificationResult {
+            case .verified(let appTransaction):
+                let txnId = appTransaction.appTransactionID
+                let json = appTransaction.jsonRepresentation
+
+                print("AppTransaction ID: \(txnId)")
+                // print("AppTransaction JSON: \(String(data: json, encoding: .utf8) ?? "invalid JSON")")
+                return appTransaction
+
+            case .unverified(let appTransaction, let error):
+                print("AppTransaction unverified! ID: \(appTransaction.appTransactionID), error: \(error)")
+                return nil
+            }
+        } catch {
+            print("Failed to fetch AppTransaction: \(error)")
+            return nil
+        }
+    }
     
     private func updateUserPurchases() async throws {
+        showDebugInfo = false
+        print("new call to updateUserPurchases")
+        let ubiquityToken = await getUbiquityIdentityToken()
+        if #available(iOS 16.0, *) {
+            appTransaction = await initialReceiptFetch()
+        }
+        
+        // Set debug info
+        var debugInfo = "Ubiquity Token:\n\(ubiquityToken ?? "Not Available")\n\n"
+        if let appTransaction = appTransaction {
+            debugInfo += "AppTransaction:\n"
+            debugInfo += "ID: \(appTransaction.appTransactionID)\n"
+            debugInfo += "Device Verification:\n\(appTransaction.deviceVerification.base64EncodedString())\n\n"
+            debugInfo += "Device Nonce:\n\(appTransaction.deviceVerificationNonce)\n"
+//            debugInfo += "JSON: \(String(data: appTransaction.jsonRepresentation, encoding: .utf8) ?? "Invalid JSON")\n"
+        } else {
+            debugInfo += "App Transaction: Not Available"
+        }
+        debugInfo += "\n"
+        debugInfo += "Entitlements:\n"
+        for await entitlement in Transaction.currentEntitlements {
+            do {
+                let verifiedTransaction = try verifyPurchase(entitlement)
+                debugInfo += "\(verifiedTransaction.productID): ogId: \(verifiedTransaction.originalID), tnId: \(verifiedTransaction.id)\n"
+            } catch {
+                debugInfo += "Unverified entitlement\n"
+            }
+        }
+        debugMessage = debugInfo
+        showDebugInfo = true
+        print("Set showDebugInfo to true")
+        
         let allRecipes = EspressoDrink.all()
         
         for await entitlement in Transaction.currentEntitlements {
+            print("New entitlement:")
+            print(entitlement)
             do {
                 let verifiedPurchase = try verifyPurchase(entitlement)
                 

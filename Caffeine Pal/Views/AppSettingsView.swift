@@ -396,16 +396,16 @@ struct TippingView: View {
                 }
             }
         }
-        .alert("Uh Oh!", isPresented: $showError) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text("We hit a problem, please try again.")
-        }
-        .alert("Thank you!", isPresented: $showSuccess) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text("We'll put your tip for \(tipAmount) to good use ❤️.")
-        }
+//        .alert("Uh Oh!", isPresented: $showError) {
+//            Button("OK", role: .cancel) { }
+//        } message: {
+//            Text("We hit a problem, please try again.")
+//        }
+//        .alert("Thank you!", isPresented: $showSuccess) {
+//            Button("OK", role: .cancel) { }
+//        } message: {
+//            Text("We'll put your tip for \(tipAmount) to good use ❤️.")
+//        }
     }
     
     // MARK: Private Functions

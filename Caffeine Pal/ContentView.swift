@@ -8,6 +8,9 @@
 import SwiftUI
     
 struct ContentView: View {
+    @Environment(PurchaseOperations.self) private var storefront: PurchaseOperations
+    @State private var showDebugInfo = false
+    @State private var debugMessage = ""
     
     var body: some View {
         TabView {
@@ -23,6 +26,19 @@ struct ContentView: View {
                 .tabItem {
                     TabIconView(symbolName: "gear", text: "Settings")
                 }
+        }
+        .alert("Debug Info", isPresented: $showDebugInfo) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(debugMessage)
+        }
+        .onChange(of: storefront.showDebugInfo) { _, newValue in
+            print("ContentView onChange triggered: showDebugInfo = \(newValue)")
+            showDebugInfo = newValue
+            if newValue {
+                debugMessage = storefront.debugMessage
+                print("Updated debugMessage: \(debugMessage)")
+            }
         }
     }
 }

@@ -100,7 +100,7 @@ class PurchaseOperations {
         guard let product = self.recipes[recipe] else {
             throw CaffeinePalStoreFrontError.productNotFound
         }
-        
+        print("Attempting to purchase recipe: \(recipe.name) with product ID: \(product.id)")
         return try await purchaseProduct(product)
     }
     
@@ -190,48 +190,84 @@ class PurchaseOperations {
 
     @available(iOS 16.0, *)
     func initialReceiptFetch() async -> AppTransaction? {
-        do {
-            let verificationResult = try await AppTransaction.shared
-            print("AppTransaction verificationResult:")
-            // print(verificationResult)
-            let signedData = verificationResult.signedData
-            switch verificationResult {
-            case .verified(let appTransaction):
-                let txnId = appTransaction.appTransactionID
-                let json = appTransaction.jsonRepresentation
-
-                print("AppTransaction ID: \(txnId)")
-                // print("AppTransaction JSON: \(String(data: json, encoding: .utf8) ?? "invalid JSON")")
-                return appTransaction
-
-            case .unverified(let appTransaction, let error):
-                print("AppTransaction unverified! ID: \(appTransaction.appTransactionID), error: \(error)")
-                return nil
+        // Try multiple times with exponential backoff
+        for attempt in 1...3 {
+            do {
+                print("AppTransaction fetch attempt \(attempt)")
+                let verificationResult = try await AppTransaction.shared
+                
+                switch verificationResult {
+                case .verified(let appTransaction):
+                    print("AppTransaction successfully fetched on attempt \(attempt)")
+                    return appTransaction
+                    
+                case .unverified(let appTransaction, let error):
+                    print("AppTransaction unverified on attempt \(attempt): \(error)")
+                    if attempt == 3 {
+                        // On final attempt, return the unverified transaction for debugging
+                        return appTransaction
+                    }
+                }
+                
+                // Wait before retry (exponential backoff: 1s, 2s, 4s)
+                if attempt < 3 {
+                    let delay = TimeInterval(pow(2.0, Double(attempt - 1)))
+                    print("Waiting \(delay) seconds before retry...")
+                    try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                }
+                
+            } catch {
+                print("AppTransaction fetch failed on attempt \(attempt): \(error)")
+                if attempt == 3 {
+                    return nil
+                }
+                
+                // Wait before retry
+                let delay = TimeInterval(pow(2.0, Double(attempt - 1)))
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             }
-        } catch {
-            print("Failed to fetch AppTransaction: \(error)")
-            return nil
         }
+        
+        return nil
+    }
+    
+    @available(iOS 16.0, *)
+    func fetchAppTransactionWithFallback() async -> AppTransaction? {
+        // First try: immediate fetch
+        if let appTransaction = await initialReceiptFetch() {
+            return appTransaction
+        }
+        
+        // Second try: wait a bit and try again (useful for first install scenarios)
+        print("AppTransaction not available immediately, waiting 2 seconds...")
+        try? await Task.sleep(nanoseconds: 2_000_000_000)
+        
+        if let appTransaction = await initialReceiptFetch() {
+            return appTransaction
+        }
+        
+        // Third try: wait longer and try one more time
+        print("AppTransaction still not available, waiting 5 more seconds...")
+        try? await Task.sleep(nanoseconds: 5_000_000_000)
+        
+        return await initialReceiptFetch()
     }
     
     private func updateUserPurchases() async throws {
-        showDebugInfo = false
         print("new call to updateUserPurchases")
-        let ubiquityToken = await getUbiquityIdentityToken()
+        
         if #available(iOS 16.0, *) {
-            appTransaction = await initialReceiptFetch()
+            appTransaction = await fetchAppTransactionWithFallback()
         }
         
         // Set debug info
-        var debugInfo = "Ubiquity Token:\n\(ubiquityToken ?? "Not Available")\n\n"
+        var debugInfo = ""
         if let appTransaction = appTransaction {
             debugInfo += "AppTransaction:\n"
             debugInfo += "ID: \(appTransaction.appTransactionID)\n"
-            debugInfo += "Device Verification:\n\(appTransaction.deviceVerification.base64EncodedString())\n\n"
             debugInfo += "Device Nonce:\n\(appTransaction.deviceVerificationNonce)\n"
-//            debugInfo += "JSON: \(String(data: appTransaction.jsonRepresentation, encoding: .utf8) ?? "Invalid JSON")\n"
         } else {
-            debugInfo += "App Transaction: Not Available"
+            debugInfo += "App Transaction: Not Available (after all retry attempts)\n"
         }
         debugInfo += "\n"
         debugInfo += "Entitlements:\n"
@@ -239,6 +275,7 @@ class PurchaseOperations {
             do {
                 let verifiedTransaction = try verifyPurchase(entitlement)
                 debugInfo += "\(verifiedTransaction.productID): ogId: \(verifiedTransaction.originalID), tnId: \(verifiedTransaction.id)\n"
+                debugInfo += "Product Type: \(verifiedTransaction.productType) purchased \(verifiedTransaction.purchaseDate) expires \(verifiedTransaction.expirationDate) \n"
             } catch {
                 debugInfo += "Unverified entitlement\n"
             }

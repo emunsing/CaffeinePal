@@ -1,4 +1,14 @@
 {
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
   "identifier" : "769D97C6",
   "nonRenewingSubscriptions" : [
 
@@ -373,13 +383,16 @@
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Caffeine Pal Pro: Annual",
           "subscriptionGroupID" : "19AA9E89",
-          "type" : "RecurringSubscription"
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
         }
       ]
     }
   ],
   "version" : {
-    "major" : 3,
+    "major" : 4,
     "minor" : 0
   }
 }

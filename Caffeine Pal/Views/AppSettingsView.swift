@@ -311,8 +311,6 @@ struct TippingView: View {
     enum AvailableTips: String, Identifiable, CaseIterable, CustomStringConvertible {
         case small = "Small Tip"
         case medium = "Medium Tip"
-        case large = "Large Tip"
-        case justCrazy = "Irresponsible Tip"
         
         var id: Self { return self }
         
@@ -322,10 +320,6 @@ struct TippingView: View {
                 "Just a small little thank you. Always nice to get."
             case .medium:
                 "Okay, that's awesome! Thanks so much!"
-            case .large:
-                "Blown away! You are the best."
-            case .justCrazy:
-                "Completely empties your bank account."
             }
         }
         
@@ -335,10 +329,6 @@ struct TippingView: View {
                 "😀"
             case .medium:
                 "😊"
-            case .large:
-                "🤯"
-            case .justCrazy:
-                "🫣"
             }
         }
         
@@ -348,10 +338,6 @@ struct TippingView: View {
                 "small"
             case .medium:
                 "medium"
-            case .large:
-                "large"
-            case .justCrazy:
-                "irresponsible"
             }
         }
     }
@@ -396,16 +382,16 @@ struct TippingView: View {
                 }
             }
         }
-//        .alert("Uh Oh!", isPresented: $showError) {
-//            Button("OK", role: .cancel) { }
-//        } message: {
-//            Text("We hit a problem, please try again.")
-//        }
-//        .alert("Thank you!", isPresented: $showSuccess) {
-//            Button("OK", role: .cancel) { }
-//        } message: {
-//            Text("We'll put your tip for \(tipAmount) to good use ❤️.")
-//        }
+        .alert("Uh Oh!", isPresented: $showError) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("We hit a problem, please try again.")
+        }
+        .alert("Thank you!", isPresented: $showSuccess) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("We'll put your tip for \(tipAmount) to good use ❤️.")
+        }
     }
     
     // MARK: Private Functions

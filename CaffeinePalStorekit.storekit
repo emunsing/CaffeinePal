@@ -1,0 +1,191 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "53EE2B3D",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "6751124319",
+      "localizations" : [
+        {
+          "description" : "Affogato",
+          "displayName" : "Affogato",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "nonconsumable.recipe.affogato",
+      "referenceName" : "Affogato",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "6751121231",
+      "localizations" : [
+        {
+          "description" : "Espresso",
+          "displayName" : "Espresso",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "nonconsumable.recipe.espresso",
+      "referenceName" : "Espresso",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "6751126069",
+      "localizations" : [
+        {
+          "description" : "Latte",
+          "displayName" : "Latte",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "nonconsumable.recipe.latte",
+      "referenceName" : "Latte",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "3.99",
+      "familyShareable" : false,
+      "internalID" : "6751122976",
+      "localizations" : [
+        {
+          "description" : "Medium Tip",
+          "displayName" : "Medium Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "consumable.tip.medium",
+      "referenceName" : "Medium Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "6751126109",
+      "localizations" : [
+        {
+          "description" : "Small Tip",
+          "displayName" : "Small Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "consumable.tip.small",
+      "referenceName" : "Small Tip",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6751011467",
+    "_developerTeamID" : "3S5J726TY3",
+    "_failTransactionsEnabled" : false,
+    "_lastSynchronizedDate" : 776981825.22756004,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21756542",
+      "localizations" : [
+
+      ],
+      "name" : "Caffeine Pal Subscriptions",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "19.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6751126098",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Caffeine Pal Pro: Annual",
+              "displayName" : "Caffeine Pal Pro: Annual",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "subscription.caffeinePalPro.annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Caffeine Pal Pro: Annual",
+          "subscriptionGroupID" : "21756542",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

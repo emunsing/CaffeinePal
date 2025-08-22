@@ -30,9 +30,13 @@ struct EspressoDrink: Identifiable, Hashable {
     
     static func all() -> [EspressoDrink] {
         return [
-            espresso, americano, cappuccino, latte, flatWhite, macchiato,
-            cortado, mocha, ristretto, lungo, doppio, affogato,
-            espressoConPanna, espressoRomano, redEye
+            espresso, latte,
+//            americano,
+//            cappuccino,
+//            flatWhite, macchiato,
+//            cortado, mocha, ristretto, lungo, doppio,
+            affogato,
+//            espressoConPanna, espressoRomano, redEye
         ]
     }
     
